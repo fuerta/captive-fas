@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Complimentary Wi-Fi &mdash; My Fuerta Ltd</title>
+  <style>
+    :root {
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --surface: #f8fafc;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --notice-bg: #fffbeb;
+      --notice-border: #fde68a;
+      --notice-text: #92400e;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --bg: #0b1120;
+        --card-bg: #111827;
+        --surface: #0f172a;
+        --text: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border: #1e293b;
+        --notice-bg: rgba(245, 158, 11, 0.1);
+        --notice-border: rgba(245, 158, 11, 0.25);
+        --notice-text: #fcd34d;
+        --shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 20px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .container {
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 28px 24px 22px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wifi-icon {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 21px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    p.subtitle {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .open-banner {
+      background: var(--notice-bg);
+      border: 1px solid var(--notice-border);
+      color: var(--notice-text);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .terms-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      max-height: 185px;
+      overflow-y: auto;
+      text-align: left;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .terms-box h4 {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .terms-box p {
+      margin-bottom: 8px;
+    }
+
+    .terms-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .terms-box strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .terms-notice {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .terms-notice strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    button {
+      width: 100%;
+      height: 46px;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    #display-mac {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+    }
+
+    /* Subtle Debug Accordion Below Footer */
+    details.debug-box {
+      margin-top: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    details.debug-box summary {
+      display: inline-block;
+      cursor: pointer;
+      color: var(--text-muted);
+      opacity: 0.55;
+      user-select: none;
+      outline: none;
+      padding: 4px 8px;
+      transition: opacity 0.15s ease;
+    }
+
+    details.debug-box summary:hover,
+    details.debug-box[open] summary {
+      opacity: 0.9;
+    }
+
+    details.debug-box[open] {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px 10px;
+      text-align: left;
+    }
+
+    .debug-table {
+      width: 100%;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-all;
+      text-align: left;
+    }
+
+    .debug-table td {
+      padding: 2.5px 0;
+      vertical-align: top;
+    }
+
+    .debug-table td.key {
+      font-weight: 600;
+      color: var(--accent);
+      width: 35%;
+      padding-right: 6px;
+    }
+
+    .debug-table td.val {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-wrap">
+    <div class="container">
+      <div class="header">
+        <div class="icon-badge">
+          <!-- Minimalist WiFi SVG Icon -->
+          <svg class="wifi-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <line x1="12" y1="20" x2="12.01" y2="20"></line>
+          </svg>
+        </div>
+        <span class="eyebrow">Courtesy of My Fuerta Ltd</span>
+        <h1>Complimentary Wi-Fi</h1>
+        <p class="subtitle">Private access provided strictly &ldquo;as is&rdquo; for staying guests</p>
+      </div>
+
+      <form id="portal-form" method="POST" action="/cgi-bin/login.sh">
+        <!-- Hidden fields populated from openNDS query parameters -->
+        <input type="hidden" name="clientmac" id="clientmac">
+        <input type="hidden" name="clientip" id="clientip">
+        <input type="hidden" name="gatewayurl" id="gatewayurl">
+        <input type="hidden" name="hid" id="hid">
+        <input type="hidden" name="gatewayname" id="gatewayname">
+
+        <div class="open-banner">
+          Open, passwordless wireless connection &mdash; provided free of charge without warranty.
+        </div>
+
+        <div class="terms-box" tabindex="0" aria-label="Conditions of Courtesy Access, Liability Waiver and Privacy Notice">
+          <h4>Conditions of Access, Liability Waiver &amp; Privacy</h4>
+          <p>1. <strong>Ancillary Guest Courtesy (Non-ISP):</strong> This Wi-Fi connection is shared free of charge by <strong>My Fuerta Ltd</strong> solely as a private, non-commercial, ancillary courtesy for its authorised guests within these premises (<em>autoprestaci&oacute;n / prestaci&oacute;n accesoria</em> under Spain&rsquo;s <em>Ley 11/2022, General de Telecomunicaciones</em> and CNMC criteria), over a line supplied by a licensed telecom operator. My Fuerta Ltd is not a public telecommunications operator or ISP. Off-premises or general-public use is prohibited.</p>
+          <p>2. <strong>Provided Strictly &ldquo;As Is&rdquo; &amp; Zero Liability:</strong> Access is offered gratuitously on an <strong>&ldquo;AS IS&rdquo; and &ldquo;AS AVAILABLE&rdquo;</strong> basis with no service-level agreement, uptime guarantee, minimum speed, or fitness for any purpose (including remote work, calls, banking, or emergencies). To the fullest extent permitted by Spanish and EU law, My Fuerta Ltd and the property/network owner exclude all liability for interruptions, bandwidth limits, data loss, malware, or any direct, indirect, or consequential damages arising from use or unavailability of this network.</p>
+          <p>3. <strong>Open Unencrypted Wi-Fi Risk:</strong> This is a <strong>passwordless, unencrypted wireless network</strong> (splash screen only). Radio traffic may be visible to others within wireless range. You connect entirely at your own risk and are solely responsible for device firewalls, software updates, and end-to-end encryption (HTTPS/TLS or a VPN).</p>
+          <p>4. <strong>Passive &ldquo;Mere Conduit&rdquo; &amp; Guest Conduct:</strong> Under <strong>Article 4 of the EU Digital Services Act (Regulation (EU) 2022/2065)</strong> and <strong>Article 14 of Spain&rsquo;s LSSI-CE (<em>Ley 34/2002</em>)</strong>, My Fuerta Ltd acts purely as a passive technical access intermediary (<em>mera transmisi&oacute;n</em>) that neither initiates transmissions nor monitors or modifies content, assuming zero liability for user traffic. You bear sole civil and criminal responsibility for all activity from your device and must not use the network for unlawful acts, copyright/IP infringement, unauthorized access, spam, or abusive P2P/automated traffic.</p>
+          <p>5. <strong>Privacy &amp; Minimal Technical Data (GDPR / LOPDGDD):</strong> <strong>Controller:</strong> My Fuerta Ltd (for privacy inquiries or GDPR rights requests, please contact your host or property management directly). <strong>Zero Profiling:</strong> No user accounts, personal registration, tracking cookies, analytics, or browsing-history inspection are performed here. Only transient network identifiers (<strong>device MAC address, local IP address, and temporary session state</strong>) are processed automatically by the local gateway under <strong>Article 6(1)(f) GDPR</strong> (legitimate interest in packet routing and network security), <strong>Spain&rsquo;s LOPDGDD (<em>Ley Org&aacute;nica 3/2018</em>)</strong>, and ePrivacy technical-transmission exemptions. Session states expire automatically after timeout/disconnection and are never disclosed to third parties unless strictly compelled by competent Spanish judicial or law-enforcement authorities. You may exercise your GDPR rights via your host or complain to the Spanish Data Protection Agency (<strong>AEPD</strong>, aepd.es).</p>
+        </div>
+
+        <p class="terms-notice">
+          By tapping below, you confirm you are an authorised guest of <strong>My Fuerta Ltd</strong> and accept the above Conditions &amp; Privacy Notice.
+        </p>
+
+        <button type="submit" id="submit-btn">Accept &amp; Connect</button>
+      </form>
+
+      <div class="footer">
+        <span id="display-mac">Device: Loading...</span>
+        <span>Open Wi-Fi &middot; Provided As-Is</span>
+      </div>
+    </div>
+
+    <!-- Collapsible Query Parameter Debug Info -->
+    <details class="debug-box">
+      <summary>Debug: Query Parameters (<span id="debug-param-count">0</span>)</summary>
+      <table class="debug-table">
+        <tbody id="debug-table-body">
+          <tr><td colspan="2" style="font-style: italic;">No parameters detected</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+
+  <script>
+    (function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const parsedData = {};
+
+      // 1. Check if openNDS sent a packed Base64 "fas" parameter
+      const fasRaw = urlParams.get('fas');
+      if (fasRaw) {
+        try {
+          // Decode Base64 and clean up trailing (null) strings
+          const cleanFas = atob(fasRaw).replace(/\(null\)/g, '');
+          
+          // Split on comma-space: "key1=val1, key2=val2"
+          cleanFas.split(',').forEach(pair => {
+            const idx = pair.indexOf('=');
+            if (idx > -1) {
+              const k = pair.substring(0, idx).trim();
+              const v = decodeURIComponent(pair.substring(idx + 1).trim());
+              if (k) parsedData[k] = v;
+            }
+          });
+        } catch (e) {
+          console.error("Failed to decode FAS Base64 parameter:", e);
+        }
+      }
+
+      // 2. Also incorporate any regular URL parameters
+      for (const [k, v] of urlParams.entries()) {
+        if (k !== 'fas') parsedData[k] = v;
+      }
+
+      // 3. Helper to fetch fields with fallbacks
+      const getVal = (key) => parsedData[key] || '';
+
+      const clientMac = getVal('clientmac');
+      const clientIp = getVal('clientip');
+      const gatewayUrl = getVal('gatewayurl');
+      const hid = getVal('hid');
+      const gatewayName = getVal('gatewayname') || 'Guest Wi-Fi';
+
+      // 4. Populate hidden form fields
+      if (document.getElementById('clientmac')) document.getElementById('clientmac').value = clientMac;
+      if (document.getElementById('clientip')) document.getElementById('clientip').value = clientIp;
+      if (document.getElementById('gatewayurl')) document.getElementById('gatewayurl').value = gatewayUrl;
+      if (document.getElementById('hid')) document.getElementById('hid').value = hid;
+      if (document.getElementById('gatewayname')) document.getElementById('gatewayname').value = gatewayName;
+
+      // 5. Populate Debug Collapsible Table
+      const debugCount = document.getElementById('debug-param-count');
+      const debugBody = document.getElementById('debug-table-body');
+      const entries = Object.entries(parsedData);
+
+      if (entries.length > 0 && debugBody) {
+        if (debugCount) debugCount.textContent = entries.length;
+        debugBody.innerHTML = '';
+        entries.forEach(([key, val]) => {
+          const row = document.createElement('tr');
+          row.innerHTML = `<td class="key">${escapeHtml(key)}</td><td class="val">${escapeHtml(val)}</td>`;
+          debugBody.appendChild(row);
+        });
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      // 6. Update display MAC
+      const macDisplay = document.getElementById('display-mac');
+      if (macDisplay) {
+        macDisplay.textContent = clientMac ? clientMac.toUpperCase() : 'Direct Connect';
+      }
+
+      // 7. Form submission feedback
+      const form = document.getElementById('portal-form');
+      const submitBtn = document.getElementById('submit-btn');
+      if (form && submitBtn) {
+        form.addEventListener('submit', function() {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Connecting...';
+          submitBtn.style.opacity = '0.7';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
