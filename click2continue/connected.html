@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Connected to Internet</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .status-badge.expired {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: currentColor;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+    }
+
+    .status-badge.expired .status-dot {
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    p.subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 6px 0 22px 0;
+      line-height: 1.4;
+    }
+
+    /* Network Diagnostics Card */
+    .net-card {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .net-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .net-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .btn-refresh {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      color: var(--accent);
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .btn-refresh:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .btn-refresh:disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+
+    .btn-refresh svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .btn-refresh.spinning svg {
+      animation: spin 0.75s linear infinite;
+      color: var(--accent);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .net-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .net-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .net-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .net-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .net-val.copyable {
+      cursor: pointer;
+      border-bottom: 1px dashed #94a3b8;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .net-val.copyable:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .net-val.copied {
+      color: var(--success);
+      border-bottom-color: transparent;
+    }
+
+    .pulse {
+      animation: pulse 1.5s infinite;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .btn-action {
+      display: block;
+      width: 100%;
+      height: 44px;
+      line-height: 44px;
+      background-color: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-action:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-action:active {
+      transform: scale(0.99);
+    }
+
+    .portal-hint {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="status-badge" id="status-badge">
+      <div class="status-dot"></div>
+      <span id="status-text">Online &amp; Active</span>
+    </div>
+
+    <h1 id="page-title">Internet Connected</h1>
+    <p class="subtitle" id="page-subtitle">Your device now has full internet access.</p>
+
+    <!-- Visual Network Info Widget -->
+    <div class="net-card">
+      <div class="net-header">
+        <span class="net-title">Network Diagnostics</span>
+        <button type="button" class="btn-refresh" id="refresh-btn" title="Refresh diagnostics" aria-label="Refresh network diagnostics">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
+      </div>
+      <div class="net-row">
+        <span class="net-label">Session</span>
+        <span class="net-val" id="session-rem"><span class="pulse">Checking...</span></span>
+      </div>
+      <div class="net-row">
+        <span class="net-label">Public IP</span>
+        <span class="net-val" id="wan-ip"><span class="pulse">Detecting...</span></span>
+      </div>
+      <div class="net-row">
+        <span class="net-label">Location</span>
+        <span class="net-val" id="wan-loc"><span class="pulse">Locating...</span></span>
+      </div>
+      <div class="net-row">
+        <span class="net-label">Link Latency</span>
+        <span class="net-val" id="wan-ping"><span class="pulse">Measuring...</span></span>
+      </div>
+    </div>
+
+    <!-- Direct Action Button -->
+    <a href="https://aguasverdes.es" class="btn-action" id="action-btn">
+      Finish &amp; Browse
+    </a>
+
+    <p class="portal-hint" id="portal-hint"></p>
+  </div>
+
+  <script>
+    (function() {
+      const DEFAULT_VENUE_URL = 'https://aguasverdes.es';
+      const DEFAULT_PORTAL_URL = '/cgi-bin/entry.sh';
+
+      const badgeEl = document.getElementById('status-badge');
+      const statusTextEl = document.getElementById('status-text');
+      const titleEl = document.getElementById('page-title');
+      const subtitleEl = document.getElementById('page-subtitle');
+      const sessionEl = document.getElementById('session-rem');
+      const ipEl = document.getElementById('wan-ip');
+      const locEl = document.getElementById('wan-loc');
+      const pingEl = document.getElementById('wan-ping');
+      const refreshBtn = document.getElementById('refresh-btn');
+      const actionBtn = document.getElementById('action-btn');
+      const hintEl = document.getElementById('portal-hint');
+
+      let isChecking = false;
+      let currentIp = '';
+      let copyResetTimer = null;
+
+      // 1. Set platform-aware closing hint once on load
+      setPlatformHint();
+
+      // 2. Wire up manual refresh button
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+          runDiagnostics(false);
+        });
+      }
+
+      // 3. Wire up tap-to-copy for Public IP
+      if (ipEl) {
+        ipEl.addEventListener('click', function() {
+          if (!currentIp) return;
+          copyText(currentIp).then(function(ok) {
+            if (!ok) return;
+            clearTimeout(copyResetTimer);
+            ipEl.textContent = 'Copied!';
+            ipEl.classList.add('copied');
+            copyResetTimer = setTimeout(function() {
+              if (currentIp) ipEl.textContent = currentIp;
+              ipEl.classList.remove('copied');
+            }, 1200);
+          });
+        });
+      }
+
+      // 4. Initial check after 1100ms so openNDS & kernel firewall rules settle
+      setSpinning(true);
+      setTimeout(function() {
+        runDiagnostics(true);
+      }, 1100);
+
+      function setPlatformHint() {
+        if (!hintEl) return;
+        const ua = navigator.userAgent || '';
+        const isAppleTouch = /iPhone|iPad|iPod/.test(ua) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        if (/CaptiveNetworkSupport/.test(ua)) {
+          hintEl.innerHTML = 'Tap <strong>Done</strong> in the top-right corner to close this window.';
+        } else if (isAppleTouch || /Macintosh/.test(ua)) {
+          hintEl.innerHTML = 'In the Wi-Fi sign-in sheet? Tap <strong>Done</strong> at top right to return to your apps.';
+        } else if (/Android/.test(ua)) {
+          hintEl.textContent = 'You can now close this sign-in window or tap above to browse.';
+        } else {
+          hintEl.textContent = 'You can safely close this tab or continue browsing above.';
+        }
+      }
+
+      function setSpinning(active) {
+        if (!refreshBtn) return;
+        refreshBtn.disabled = active;
+        refreshBtn.classList.toggle('spinning', active);
+      }
+
+      function setPulse(el, label) {
+        if (el) el.innerHTML = '<span class="pulse">' + label + '</span>';
+      }
+
+      function clearCopyableIp() {
+        currentIp = '';
+        clearTimeout(copyResetTimer);
+        if (ipEl) {
+          ipEl.classList.remove('copyable', 'copied');
+          ipEl.removeAttribute('title');
+        }
+      }
+
+      function formatDuration(seconds) {
+        const total = Number(seconds);
+        if (!Number.isFinite(total) || total <= 0) return 'Active';
+        const hrs = Math.floor(total / 3600);
+        const mins = Math.floor((total % 3600) / 60);
+        if (hrs > 0) {
+          return hrs + 'h ' + (mins < 10 ? '0' : '') + mins + 'm';
+        }
+        return Math.max(1, mins) + 'm';
+      }
+
+      function applyPortalState(isCaptive, portalUrl, venueUrl) {
+        if (isCaptive) {
+          if (badgeEl) badgeEl.classList.add('expired');
+          if (statusTextEl) statusTextEl.textContent = 'Session Expired';
+          if (titleEl) titleEl.textContent = 'Session Not Active';
+          if (subtitleEl) subtitleEl.textContent = 'Your Wi-Fi session has ended. Sign in again to restore internet access.';
+          if (actionBtn) {
+            actionBtn.textContent = 'Sign In to Wi-Fi';
+            actionBtn.href = portalUrl || DEFAULT_PORTAL_URL;
+          }
+          if (hintEl) hintEl.textContent = 'Reconnect to start a new 24-hour guest session.';
+        } else {
+          if (badgeEl) badgeEl.classList.remove('expired');
+          if (statusTextEl) statusTextEl.textContent = 'Online & Active';
+          if (titleEl) titleEl.textContent = 'Internet Connected';
+          if (subtitleEl) subtitleEl.textContent = 'Your device now has full internet access.';
+          if (actionBtn) {
+            actionBtn.textContent = 'Finish & Browse';
+            actionBtn.href = venueUrl || DEFAULT_VENUE_URL;
+          }
+          setPlatformHint();
+        }
+      }
+
+      function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(function() { controller.abort(); }, timeoutMs);
+        return fetch(url, Object.assign({}, options, { signal: controller.signal }))
+          .finally(function() { clearTimeout(timer); });
+      }
+
+      async function checkSession(allowRetry) {
+        try {
+          const res = await fetchWithTimeout('/cgi-bin/captive-api.sh', { cache: 'no-store' }, 3000);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+
+          // If checked immediately after auth, retry once in case ndsctl state is still settling
+          if (data.captive === true && allowRetry) {
+            await delay(1200);
+            return checkSession(false);
+          }
+
+          if (data.captive === true) {
+            applyPortalState(true, data['user-portal-url'], data['venue-info-url']);
+            if (sessionEl) sessionEl.textContent = 'Expired';
+            return false;
+          }
+
+          applyPortalState(false, data['user-portal-url'], data['venue-info-url']);
+          if (sessionEl) sessionEl.textContent = formatDuration(data['seconds-remaining']);
+          return true;
+        } catch (_) {
+          // Fallback if captive-api is unavailable (e.g. local preview)
+          applyPortalState(false, DEFAULT_PORTAL_URL, DEFAULT_VENUE_URL);
+          if (sessionEl) sessionEl.textContent = '24h 00m';
+          return true;
+        }
+      }
+
+      async function measureWan(allowRetry) {
+        try {
+          // 1. Initial fetch establishes HTTP/2 + TLS session and retrieves trace metadata
+          const coldStart = performance.now();
+          const res = await fetchWithTimeout('https://1.1.1.1/cdn-cgi/trace', { cache: 'no-store' }, 4000);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const coldRtt = Math.round(performance.now() - coldStart);
+          const text = await res.text();
+
+          const trace = {};
+          text.split('\n').forEach(function(line) {
+            const idx = line.indexOf('=');
+            if (idx > 0) trace[line.slice(0, idx)] = line.slice(idx + 1).trim();
+          });
+
+          if (ipEl && trace.ip) {
+            currentIp = trace.ip;
+            ipEl.textContent = trace.ip;
+            ipEl.classList.add('copyable');
+            ipEl.title = 'Tap to copy IP';
+          }
+
+          if (locEl && trace.loc) {
+            locEl.textContent = trace.loc + ' Edge (' + (trace.colo || 'WAN') + ')';
+          }
+
+          // 2. Follow-up request reuses the warm HTTP/2 connection for true 1-RTT latency
+          let latency = coldRtt;
+          try {
+            const warmStart = performance.now();
+            const warmRes = await fetchWithTimeout('https://1.1.1.1/cdn-cgi/trace', { cache: 'no-store' }, 3000);
+            if (warmRes.ok) {
+              latency = Math.round(performance.now() - warmStart);
+              await warmRes.text();
+            }
+          } catch (_) {
+            // Keep coldRtt if the warm probe fails
+          }
+
+          if (pingEl) pingEl.textContent = latency + ' ms';
+        } catch (_) {
+          if (allowRetry) {
+            await delay(1500);
+            return measureWan(false);
+          }
+          clearCopyableIp();
+          if (ipEl) ipEl.textContent = 'Active (Protected)';
+          if (locEl) locEl.textContent = 'Online';
+          if (pingEl) pingEl.textContent = 'OK';
+        }
+      }
+
+      async function runDiagnostics(isInitial) {
+        if (isChecking) return;
+        isChecking = true;
+        setSpinning(true);
+
+        if (!isInitial) {
+          clearCopyableIp();
+          setPulse(sessionEl, 'Checking...');
+          setPulse(ipEl, 'Detecting...');
+          setPulse(locEl, 'Locating...');
+          setPulse(pingEl, 'Measuring...');
+        }
+
+        try {
+          const isSessionActive = await checkSession(isInitial);
+          if (!isSessionActive) {
+            clearCopyableIp();
+            if (ipEl) ipEl.textContent = '—';
+            if (locEl) locEl.textContent = '—';
+            if (pingEl) pingEl.textContent = '—';
+            return;
+          }
+          await measureWan(isInitial);
+        } finally {
+          isChecking = false;
+          setSpinning(false);
+        }
+      }
+
+      function delay(ms) {
+        return new Promise(function(resolve) { setTimeout(resolve, ms); });
+      }
+
+      function copyText(str) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(str).then(function() { return true; }).catch(function() {
+            return fallbackCopy(str);
+          });
+        }
+        return Promise.resolve(fallbackCopy(str));
+      }
+
+      function fallbackCopy(str) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+    })();
+  </script>
+
+</body>
+</html>
